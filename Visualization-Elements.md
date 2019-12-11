@@ -59,3 +59,12 @@ Bordered block element that is intended to draw user attention to an important i
     </div>
 ```
 
+### Customer Testimony (quote)
+
+Note that the SPAN and I tags are both necessary. SPAN will create the 1 px line and the I tag will hide it where the giver-of-testimonial is written.
+
+```html
+<blockquote>Adopting virtual machines in my course has eliminated the need to give personalized support in getting the required software installed and running. Not only is this a great relief personally, it also allows the course to move forward much faster and the reception among students has been very positive.
+<span class="author"><i>Teacher of DTEK2041</i></span>
+</blockquote>
+```
