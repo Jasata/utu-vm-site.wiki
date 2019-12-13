@@ -24,6 +24,9 @@ server {
     listen 443 ssl;
     listen [::]:443;
 
+    error_log /var/log/nginx/vm.utu.fi.error.log warn;
+    access_log /var/log/nginx/vm.utu.fi.access.log;
+
     root /var/www/vm.utu.fi;
     server_name vm.utu.fi;
     index index.html;
