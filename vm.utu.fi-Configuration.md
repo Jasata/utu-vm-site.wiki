@@ -110,3 +110,70 @@ Details : <br />
 Next you need to add user to www-data group:
 
     usermod -a -G www-data jasata
+
+# Flask
+
+    apt install -y nginx python3-dev python3-pip python3-flask sqlite uwsgi uwsgi-plugin-python3
+
+## Configure uwsgi
+
+**NOTE:** It is important that the file suffix of this configuration file is `.ini` in order for it to be read in correctly!
+
+`/etc/uwsgi/apps-available/vm.utu.fi.ini`:
+```ini
+[uwsgi]
+plugins = python3
+module = application
+callable = app
+# Execute in directory...
+chdir = /var/www/vm.utu.fi/
+
+# Execution parameters
+master = true
+processes = 1
+threads = 4
+
+# Logging (cmdline logging directive overrides this, unfortunately)
+logto=/var/log/uwsgi/uwsgi.log
+
+# Credentials that will execute Flask
+uid = www-data
+gid = www-data
+
+# Since these components are operating on the same computer,
+# a Unix socket is preferred because it is more secure and faster.
+socket = unix:/run/uwsgi/app/vm.utu.fi/vm.utu.fi.socket
+chmod-socket = 664
+
+# Clean up the socket when the process stops
+vacuum = true
+
+# This is needed because the Upstart init system and uWSGI have
+# different ideas on what different process signals should mean.
+# Setting this aligns the two system components, implementing
+# the expected behavior:
+die-on-term = true
+```
+Link it to enabled applications:
+
+    ln -s /etc/uwsgi/apps-available/vm.utu.fi.ini  /etc/uwsgi/apps-enabled/vm.utu.fi.ini
+
+## Add Nginx location
+
+`/etc/nginx/sites-available/vm.utu.fi`:
+```nginx
+server {
+    ...
+    location / {
+        include uwsgi_params;
+        uwsgi_pass unix:/run/uwsgi/app/vm.utu.fi/vm.utu.fi.socket;
+    }
+}
+
+## Create instance file
+
+TBA (`/var/www/vm.utu.fi/instance/application.conf`)
+
+## Create database
+
+TBA (`/var/www/vm.utu.fi/application.sqlite3`) - Just do it as a root and set ownership to www-data.www-data when done.
