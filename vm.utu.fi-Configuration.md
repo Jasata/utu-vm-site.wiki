@@ -95,3 +95,7 @@ Details : <br />
 `jasata`: Name of the user<br />
 `rwx`: Permissions which you want to set
 `/var/www/vm.utu.fi`: Name of the file/directory
+
+Next you need to add user to www-data group:
+
+    usermod -a -G www-data jasata
