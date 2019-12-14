@@ -1,6 +1,16 @@
 *This page attempts to collect all configuration items as they have been implemented.*<br />
-Server is Ubuntu 18.04.3 LTS (Bionic Beaver)<br />
-Python 3.6.8<br />
+* Ubuntu 18.04.3 LTS (Bionic Beaver)
+* Python 3.6.8
+
+## GitHub Deploy Keys
+
+If necessary, generate keys: `ssh-keygen -t rsa -b 4096`.
+
+Repository owner needs to add the RSA key from vm.utu.fi user (who will deploy new versions), as a Deploy Key to the repository. Once done, clone **could** work as:
+
+    git clone git@github.com:Jasata/utu-vm-site.git /var/www/vm.utu.fi/
+
+But it won't, not until ACL access is grated to the user (see at the end of this page).
 
 ## PHP 7.2
 
