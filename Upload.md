@@ -2,9 +2,12 @@
 
 ## Nginx - 413 Request Entity Too Large
 
-`/usr/local/nginx/conf/nginx.conf`:
+`/etc/nginx/nginx.conf`:
 ```ini
-client_max_body_size 50M;
+html {
+    ...
+    client_max_body_size 100M;
+}
 ```
 
 Could be that it needs to be even larger...
