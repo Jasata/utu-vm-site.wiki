@@ -82,3 +82,16 @@ And finally, link a theme CSS for the UI:
     ln -s themes/Modern/phpliteadmin.css
 
 **REMEMBER to restart nginx!**
+
+# Things Specific to This Server
+
+ACL is enabled in this system (file permissions have that extra `+` sign). Use `getfacl` and `setfacl` commands.
+
+    setfacl -m u:jasata:rwx /var/www/vm.utu.fi
+
+Details : <br />
+`-m`: modify the current ACL(s) of file(s)<br />
+`u`: Indicate a user<br />
+`jasata`: Name of the user<br />
+`rwx`: Permissions which you want to set
+`/var/www/vm.utu.fi`: Name of the file/directory
