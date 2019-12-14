@@ -1,5 +1,6 @@
 *This page attempts to collect all configuration items as they have been implemented.*<br />
-Server is Ubuntu 18.04.3 LTS (Bionic Beaver)
+Server is Ubuntu 18.04.3 LTS (Bionic Beaver)<br />
+Python 3.6.8<br />
 
 ## PHP 7.2
 
