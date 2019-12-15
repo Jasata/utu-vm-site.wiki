@@ -158,7 +158,9 @@ Link it to enabled applications:
 
     ln -s /etc/uwsgi/apps-available/vm.utu.fi.ini  /etc/uwsgi/apps-enabled/vm.utu.fi.ini
 
-## Add Nginx location
+## Configure Nginx for Flask application
+
+Add location directive to handle content with uwsgi - it will serve static content with with very little added latency.
 
 `/etc/nginx/sites-available/vm.utu.fi`:
 ```nginx
@@ -169,6 +171,17 @@ server {
         uwsgi_pass unix:/run/uwsgi/app/vm.utu.fi/vm.utu.fi.socket;
     }
 }
+```
+
+Add `client_max_body_size` directive to `/etc/nginx/nginx.conf`:
+```nginx
+html {
+    ...
+    client_max_body_size 100M;
+}
+```
+
+NOTE: Some claim to have difficulties with this setting, unless it is the very last thing in the `html` block. I have not had any such problems, but if such a thing would surface, this might be worth remembering.
 
 ## Create instance file
 
