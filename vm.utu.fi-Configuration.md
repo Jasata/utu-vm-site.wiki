@@ -10,7 +10,7 @@ Repository owner needs to add the RSA key from vm.utu.fi user (who will deploy n
 
     git clone git@github.com:Jasata/utu-vm-site.git /var/www/vm.utu.fi/
 
-But it won't, not until ACL access is grated to the user (see at the end of this page).
+**But it won't**, not until ACL access is grated to the user (see at the end of this page).
 
 ## PHP 7.2
 
@@ -25,13 +25,20 @@ Two FQDNs point to the server; ftdev.utu.fi and vm.utu.fi. ftdev site appears to
 Site configuration file for vm.utu.fi was added:<br />
 `/etc/nginx/sites-available/vm.utu.fi`:
 ```nginx
+# Shared (bundled) certificate with ftdev.utu.fi
 ssl_certificate /etc/ssl/certs/ftdev_utu_fi_bundle.pem;
 ssl_certificate_key /etc/ssl/private/ftdev.utu.fi-rsa.key;
 #gzip off;
 
+# Redirect HTTP requests to HTTPS
 server {
-    listen 80;
-    listen [::]:80;
+    listen       80;
+    listen       [::]:80;
+    server_name  vm.utu.fi;
+    return       301 https://vm.utu.fi$request_uri;
+}
+
+server {
     listen 443 ssl;
     listen [::]:443;
 
@@ -42,8 +49,12 @@ server {
     server_name vm.utu.fi;
     index index.html;
 
+    #location / {
+    #    try_files $uri $uri/ =404;
+    #}
     location / {
-        try_files $uri $uri/ =404;
+        include uwsgi_params;
+        uwsgi_pass unix:/run/uwsgi/app/vm.utu.fi/vm.utu.fi.socket;
     }
     location /sqlite/ {
         #return 200 "location sqlite";
@@ -57,16 +68,12 @@ server {
             #fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         }
     }
-    #location / {
-    #    include uwsgi_params;
-    #    uwsgi_pass unix:/run/uwsgi/vm.utu.fi.socket;
-    #}
 }
+
 ```
 **Important Notes**
 
 * Nginx does not tolerate another `gzip off` directive - it is already set in the ftdev.utu.fi site configuration file
-* SSL certificates for *vm.utu.fi* need to be requested.
 * URI vm.utu.fi/sqlite should also reach the PHP file, now only vm.utu.fi/sqlite/ does (or explicit URI).
 * When using nested location directives to enable CGI, you apparently cannot use `$fastcgi_script_name` (or `$document_root` to prefix it) - you need to use `$request_filename`!
 
