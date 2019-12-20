@@ -4,9 +4,11 @@
 
 ## GitHub Deploy Keys
 
-If necessary, generate keys: `ssh-keygen -t rsa -b 4096`.
+Source: [GitHub Blog](https://github.blog/2015-06-16-read-only-deploy-keys/)
 
-Repository owner needs to add the RSA key from vm.utu.fi user (who will deploy new versions), as a Deploy Key to the repository. Once done, clone **could** work as:
+If necessary, generate SSH keys: `ssh-keygen -t rsa -b 4096`.
+
+Repository owner needs to add the public RSA key (`~/.ssh/id_ras.pub`) from vm.utu.fi user (who will deploy new versions), as a Deploy Key to the repository. Once done, `git clone` **could** work as:
 
     git clone git@github.com:Jasata/utu-vm-site.git /var/www/vm.utu.fi/
 
