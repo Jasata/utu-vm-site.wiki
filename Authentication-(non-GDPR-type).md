@@ -12,7 +12,20 @@ Each request which does not have `uid` defined in its session, will add that var
 
 **If a user wants to become unauthenticated**, code in the browser will simply dispose the session without any interaction to the server. Alternatively, if session must still be able to store data across logout (you need a good reason for that), a Flask route for removing the `uid` variable from session is required - via Ajax call preferably, unless the current view needs to remove items that are available only for authenticated user... it's a complex job. Unless absolutely necessary, try to keep "logout" the same as "destroy session".
 
+Solution features:
+* Outsources identification and authentication to domain-SSO (GDPR friendly)
+* Does not have access to any other data except the `uid`.
+* For a teachers, in order to identify a teacher, the `uid` is listed in `teacher` database table, along with `created` timestamp (when the row was inserted).
+* For a students, no records of any kind are maintained. The authenticated state is simply used when accessing the site to determine if the student can download all vm images (some may need to be restricted to UTU students only).
+* 
+
 Ideally, solution for this need would consist of a REST API endpoint or other service port where SSO domain key could be relayed to, and a response of valid/invalid could be received - or in more feature rich case, a general group/classification of the key holder (see below).
+
+# PII and UID
+
+Personally identifiable information (PII) is any data that can be used to identify a specific individual. This by definition includes UID. In order to make UID into unidentifiable, it needs to be one-way hashed. If the hashed value falls into wrong hands, it is useless for anything. This practice takes our solution outside the scope of GDPR.
+
+SHA-256 is sufficient for UID; `hashlib.sha256(uid.encode('utf-8')).hexdigest()`
 
 # User Groups
 
