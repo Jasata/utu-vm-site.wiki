@@ -1,12 +1,16 @@
 This site will not get involved with GDPR issues and this will not handle personal data. However, some level of authentication is still requires to limit certain functions (and perhaps later, downloads) to university staff and students.
 
-# Authentication Model
+# Solution Model
+
+*Observe domain-SSO authentication state and maintain it in an expiring session.*
 
 Within the pages of vm.utu.fi, the state of authentication is recorded and maintained in a **session variable** `uid` which either contains a value (authenticated) or noes not (not authenticated). **Session has an expiration** which can be defined in the application instance config (`instance/application.config`) parameter `SESSION_LIFETIME` (defaults to 60 minutes, if undefined).
 
 Each request which does not have `uid` defined in its session, will add that variable and populate its content by querying OpenAM using the SSO authentication hash for the domain, carried by the user. This query will return either the UID value or empty for an unauthenticated user.
 
-**If the user wants to become authenticated**, (when "login" link is clicked) the page will direct the browser to `https://sso.utu.fi/sso/XUI/#login/&goto=https%3A%2F%2Fvm.utu.fi%3A443%2Flogin%3Fdestination%3D%2Findex?` (might change!) where normal UTU SSO login is performed. SSO login will use the `goto` URL parameter to redirect the browser back to `vm.utu.fi` where specified Flask route queries OpenAM again and resets the `uid` value, before redirecting the browser again, back to the original page where the "login" was clicked.
+**If a user wants to become authenticated**, (when "login" link is clicked) the page will direct the browser to `https://sso.utu.fi/sso/XUI/#login/&goto=https%3A%2F%2Fvm.utu.fi%3A443%2Flogin%3Fdestination%3D%2Findex?` (might change!) where normal UTU SSO login is performed. SSO login will use the `goto` URL parameter to redirect the browser back to `vm.utu.fi` where specified Flask route queries OpenAM again and resets the `uid` value, before redirecting the browser again, back to the original page where the "login" was clicked.
+
+**If a user wants to become unauthenticated**, code in the browser will simply dispose the session without any interaction to the server. Alternatively, if session must still be able to store data across logout (you need a good reason for that), a Flask route for removing the `uid` variable from session is required - via Ajax call preferably, unless the current view needs to remove items that are available only for authenticated user... it's a complex job. Unless absolutely necessary, try to keep "logout" the same as "destroy session".
 
 Ideally, solution for this need would consist of a REST API endpoint or other service port where SSO domain key could be relayed to, and a response of valid/invalid could be received - or in more feature rich case, a general group/classification of the key holder (see below).
 
