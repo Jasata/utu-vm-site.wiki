@@ -58,17 +58,18 @@ User clicks "Login":
 | Step  | Browser                     | Middleware                    | SSO REST API               | SSO Login         |
 |:------|:----------------------------|:------------------------------|:---------------------------|:------------------|
 | 1.    | Load page sso.utu.fi/login  |                               |                            |                   |
-| 2.    |                             |                               |             | Redirect to vm.utu.fi/sso/login  |
-| 3.    |                             | Query SSO REST API            |                            |
-| 4.    |                             |                               | Reply `{"valid": False, "uid": "name"}` |      |
-| 5.    |                             | Set UID=name                  |                            |                   |
-| 6.    |                             | Query DB, set ROLE=student    |                            |                   |
-| 7.    |                             | Redirect to "destination"     |                            |                   |
-| 8.    | HTTP Request "destination"  |                               |                            |                   |
-| 9.    |                             | Send page                     |                            |                   |
-| 10.   | Query `/sso/state`          |                               |                            |                   |
-| 11.   |                             | Reply `{"role": "student"}`   |                            |                   |
-| 12.   | Display grad-hat + "Logout" |                               |                            |                   |
+| 2.    |                             |                 |     | Redirect to vm.utu.fi/sso/login?destination=page.html  |
+| 3.    | Request /sso/login?destination=page.html |                  |                            |                   |
+| 4.    |                             | Query SSO REST API            |                            |                   |
+| 5.    |                             |                               | Reply `{"valid": False, "uid": "name"}` |      |
+| 6.    |                             | Set UID=name                  |                            |                   |
+| 7.    |                             | Query DB, set ROLE=student    |                            |                   |
+| 8.    |                             | Redirect to page.html ("destination")     |                |                   |
+| 9.    | HTTP Request page.html      |                               |                            |                   |
+| 10.   |                             | Send page.html                |                            |                   |
+| 11.   | Query `/sso/state`          |                               |                            |                   |
+| 12.   |                             | Reply `{"role": "student"}`   |                            |                   |
+| 13.   | Display grad-hat + "Logout" |                               |                            |                   |
 
 User clicks "Logout":
 
