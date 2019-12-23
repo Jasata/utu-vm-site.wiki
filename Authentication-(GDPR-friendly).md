@@ -24,7 +24,7 @@ For this site, three "roles" are observed:
 | `student`        | SSO session REST API returns `True`, but the `uid` is not listed in the `teacher` database table.  |
 | `teacher`        | SSO session REST API returns `True` and `uid` is listed in the `teacher` database table.           |
 
-## Middleware Implementation
+# Middleware Implementation
 
 Within the pages of vm.utu.fi, the state of authentication, and the role, are maintained in a **session storage**. Variable `UID` either contains a value (authenticated) or noes not (not authenticated). Variable 'ROLE' will contain one of three possible values, as listed in the above table. All possible combinations listed in the table below:
 
@@ -38,6 +38,48 @@ Within the pages of vm.utu.fi, the state of authentication, and the role, are ma
 
 If session does not exist (or has expired), middleware will query the SSO session REST API when creating a new session. This way the user will be automatically logged in, if a valid SSO session exists.
 
+## Interaction Flows
+
+User arrives to vm.utu.fi, without valid SSO session:
+
+| Step  | Browser                | Middleware                    | SSO REST API               |
+|:------|:-----------------------|:------------------------------|:---------------------------|
+| 1.    | HTTP Request for page  |                               |                            |
+| 2.    |                        | Query SSO REST API            |                            |
+| 3.    |                        |                               | Reply `{ "valid": False }` |
+| 4.    |                        | Set UID=None, ROLE=anonymous  |                            |
+| 5.    |                        | Send page                     |                            |
+| 6.    | Query `/sso/state`     |                               |                            |
+| 7.    |                        | Reply `{"role": "anonymous"}` |                            |
+| 8.    | Display "Login"        |                               |                            |
+
+User clicks "Login":
+
+| Step  | Browser                     | Middleware                    | SSO REST API               | SSO Login         |
+|:------|:----------------------------|:------------------------------|:---------------------------|:------------------|
+| 1.    | Load page sso.utu.fi/login  |                               |                            |                   |
+| 2.    |                             |                               |             | Redirect to vm.utu.fi/sso/login  |
+| 3.    |                             | Query SSO REST API            |                            |
+| 4.    |                             |                               | Reply `{"valid": False, "uid": "name"}` |      |
+| 5.    |                             | Set UID=name                  |                            |                   |
+| 6.    |                             | Query DB, set ROLE=student    |                            |                   |
+| 7.    |                             | Redirect to "destination"     |                            |                   |
+| 8.    | HTTP Request "destination"  |                               |                            |                   |
+| 9.    |                             | Send page                     |                            |                   |
+| 10.   | Query `/sso/state`          |                               |                            |                   |
+| 11.   |                             | Reply `{"role": "student"}`   |                            |                   |
+| 12.   | Display grad-hat + "Logout" |                               |                            |                   |
+
+User clicks "Logout":
+
+| Step  | Browser                   | Middleware                    |
+|:------|:--------------------------|:------------------------------|
+| 1.    | HTTP Request /sso/logout  |                               |
+| 2.    |                           | Set UID=None, ROLE=anonymous  |
+| 3.    |                           | Reply "OK", 200               |
+| 4.    | Display "Login"           |                               |
+
+## UTU SSO Login
 
 **If a user wants to become authenticated**, (when "login" link is clicked) the page will direct the browser to `https://sso.utu.fi/sso/XUI/#login/&goto=https%3A%2F%2Fvm.utu.fi%3A443%2Flogin%3Fdestination%3D%2Findex?` (might change!) where normal UTU SSO login is performed. SSO login will use the `goto` URL parameter to redirect the browser back to `vm.utu.fi` where specified Flask route queries OpenAM again and resets the `uid` value, before redirecting the browser again, back to the original page where the "login" was clicked.
 
