@@ -1,12 +1,43 @@
-This site will not get involved with GDPR issues and this will not handle personal data. However, some level of authentication is still requires to limit certain functions (and perhaps later, downloads) to university staff and students.
+*This site will not get involved with GDPR issues and this will not handle personal data. However, some level of authentication is still requires to limit certain functions (and perhaps later, downloads) to users authenticated as university staff or students.*
 
 # Solution Model
 
-*Observe domain-SSO authentication state and maintain it in an expiring session.*
+*Observe domain-SSO authentication state and replicate that into an expiring site-specific session.*
 
-Within the pages of vm.utu.fi, the state of authentication is recorded and maintained in a **session variable** `uid` which either contains a value (authenticated) or noes not (not authenticated). **Session has an expiration** which can be defined in the application instance config (`instance/application.config`) parameter `SESSION_LIFETIME` (defaults to 60 minutes, if undefined).
+## Single Sign-On Integration
 
-Each request which does not have `uid` defined in its session, will add that variable and populate its content by querying OpenAM using the SSO authentication hash for the domain, carried by the user. This query will return either the UID value or empty for an unauthenticated user.
+Solution relies on just three resources;
+
+1. **`utu.fi` domain-wide SSO authentication cookie**<br />*which contains a session hash value.*
+2. **SSO session validation REST API endpoint**<br />*which accepts the above session hash and returns `True`/`False` to indicate if the session is valid.*
+3. **SSO login service/page**<br />*which accepts a redirection parameter and redirects the user accordingly after successful login.* 
+
+## User Authentication Model
+
+The above can provide simple "is SSO authenticated or not" information, but **because the SSO session validation REST API also provides `uid`, we can attach additional privileges to identified users.** In this solution, only teacher role will be stored. If `uid` is inserted into the `teacher` database table, user by that id is treated as teacher.
+
+For this site, three "roles" are observed:
+
+| Role             | Identified by                                                                                      |
+|:-----------------|:---------------------------------------------------------------------------------------------------|
+| `anonymous`      | SSO session REST API returns `False`                                                               |
+| `student`        | SSO session REST API returns `True`, but the `uid` is not listed in the `teacher` database table.  |
+| `teacher`        | SSO session REST API returns `True` and `uid` is listed in the `teacher` database table.           |
+
+## Middleware Implementation
+
+Within the pages of vm.utu.fi, the state of authentication, and the role, are maintained in a **session storage**. Variable `UID` either contains a value (authenticated) or noes not (not authenticated). Variable 'ROLE' will contain one of three possible values, as listed in the above table. All possible combinations listed in the table below:
+
+| UID              | ROLE                             |
+|:-----------------|:---------------------------------|
+| `None`           | `anonymous`                      |
+| (string)         | `student`                        |
+| (string)         | `teacher`                        |
+
+**Session has an expiration** which can be defined in the application instance config (`instance/application.config`) parameter `SESSION_LIFETIME` (defaults to 60 minutes, if undefined).
+
+If session does not exist (or has expired), middleware will query the SSO session REST API when creating a new session. This way the user will be automatically logged in, if a valid SSO session exists.
+
 
 **If a user wants to become authenticated**, (when "login" link is clicked) the page will direct the browser to `https://sso.utu.fi/sso/XUI/#login/&goto=https%3A%2F%2Fvm.utu.fi%3A443%2Flogin%3Fdestination%3D%2Findex?` (might change!) where normal UTU SSO login is performed. SSO login will use the `goto` URL parameter to redirect the browser back to `vm.utu.fi` where specified Flask route queries OpenAM again and resets the `uid` value, before redirecting the browser again, back to the original page where the "login" was clicked.
 
