@@ -49,7 +49,7 @@ User arrives to vm.utu.fi, without valid SSO session:
 | 3.    |                        |                               | Reply `{ "valid": False }` |
 | 4.    |                        | Set UID=None, ROLE=anonymous  |                            |
 | 5.    |                        | Send page                     |                            |
-| 6.    | Query `/sso/state`     |                               |                            |
+| 6.    | Ajax Query `/sso/state`     |                          |                            |
 | 7.    |                        | Reply `{"role": "anonymous"}` |                            |
 | 8.    | Display "Login"        |                               |                            |
 
@@ -57,25 +57,26 @@ User clicks "Login":
 
 | Step  | Browser                     | Middleware                    | SSO REST API               | SSO Login         |
 |:------|:----------------------------|:------------------------------|:---------------------------|:------------------|
-| 1.    | Load page sso.utu.fi/login  |                               |                            |                   |
-| 2.    |                             |                 |     | Redirect to vm.utu.fi/sso/login?destination=page.html  |
-| 3.    | Request /sso/login?destination=page.html |                  |                            |                   |
-| 4.    |                             | Query SSO REST API            |                            |                   |
-| 5.    |                             |                               | Reply `{"valid": False, "uid": "name"}` |      |
-| 6.    |                             | Set UID=name                  |                            |                   |
-| 7.    |                             | Query DB, set ROLE=student    |                            |                   |
-| 8.    |                             | Redirect to page.html ("destination")     |                |                   |
-| 9.    | HTTP Request page.html      |                               |                            |                   |
-| 10.   |                             | Send page.html                |                            |                   |
-| 11.   | Query `/sso/state`          |                               |                            |                   |
-| 12.   |                             | Reply `{"role": "student"}`   |                            |                   |
-| 13.   | Display grad-hat + "Logout" |                               |                            |                   |
+| 1.    | HTTP Request sso.utu.fi/login  |                            |                            |                   |
+| 2.    |                             |                               |      | Prompt for login credentials, validate  |
+| 3.    |                             |                 |     | Redirect to vm.utu.fi/sso/login?destination=page.html  |
+| 4.    | HTTP Request /sso/login?destination=page.html |             |                            |                   |
+| 5.    |                             | Query SSO REST API            |                            |                   |
+| 6.    |                             |                               | Reply `{"valid": False, "uid": "name"}` |      |
+| 7.    |                             | Set UID=name                  |                            |                   |
+| 8.    |                             | Query DB, set ROLE=student    |                            |                   |
+| 9.    |                             | Redirect to page.html ("destination")     |                |                   |
+| 10.   | HTTP Request page.html      |                               |                            |                   |
+| 11.   |                             | Send page.html                |                            |                   |
+| 12.   | Ajax Query `/sso/state`     |                               |                            |                   |
+| 13.   |                             | Reply `{"role": "student"}`   |                            |                   |
+| 14.   | Display grad-hat + "Logout" |                               |                            |                   |
 
 User clicks "Logout":
 
 | Step  | Browser                   | Middleware                    |
 |:------|:--------------------------|:------------------------------|
-| 1.    | HTTP Request /sso/logout  |                               |
+| 1.    | Ajax Query /sso/logout    |                               |
 | 2.    |                           | Set UID=None, ROLE=anonymous  |
 | 3.    |                           | Reply "OK", 200               |
 | 4.    | Display "Login"           |                               |
