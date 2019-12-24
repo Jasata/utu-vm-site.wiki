@@ -11,16 +11,9 @@ TIERS Equipement to borrow for Tuisku
 
 ## System Creation
 
-  - 2019-09-26-raspbian-buster-lite.img (use PATE Monitor's pminstall: writesd.py for convenience)
-  - `apt update && apt upgrade`
-  - `apt install git nginx python3-pip python3-dev build-essential libssl-dev libffi-dev python3-setuptools`
-  - **change to local user `pi`**
-  - Generate SSH keys `ssh-keygen -t rsa -b 4096 -C "your_email@utu.fi"
-  - Add workstation (Windows) public SSH key to `~/.ssh/authorized_keys`
-  - Configure Git `git config --global user.name "NAME NAME"` and `git config --global user.email "email@utu.fi"`
-  - Add public key from Raspberry Pi to your Github account.
-  - Read "Flask Server" (TBA) installation guide and follow the steps therein.
-
+* Use [pminstall](https://github.com/Jasata/pminstall) and the included `vminstall.py` to create a development machine from a Raspberry Pi.
+* Either modify your machine's `hosts` file or your home network `dnsmasquerade` to direct all vm.utu.fi traffic to your development Raspberry Pi.
+* Login to the Raspberry Pi and execute `sudo /boot/vminstall.py` (the auto-run-once feature isn't working for now).
 
 Tools for workstation
   - Visual Studio Code with Remote - SSH extension
