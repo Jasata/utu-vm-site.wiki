@@ -1,1 +1,21 @@
-Collection of implementation and architectural notes.
+*Collection of implementation and architectural notes.*
+
+* Middleware is Flask and language is Python 3.6.8 (as per Ubuntu Server 18.04.3 LTS).
+* UI code (web pages and JavaScript) are entirely static - no dynamic page generation by middleware.
+* All data interaction takes place through REST API endpoints.
+* There may eventually be an UI for J-M's distribution builder solution, but it will be entirely external to this solution. *Integration between it and this, will be the Upload and Publish -interface, where the distribution builder may by-pass upload and enter publish UI simply by indicating the file-path of the generated image.*
+
+# Design
+
+One of the design goals has been to keep the HTML neat and clean (as opposed to Bootstrap CSS class hell), thus making editing a simple task even with limited knowledge of HTML. Rationale is that the content in the pages may need revisions as time goes by, but the style is expected to stay the same for as long as this site is in use.
+
+Back-end architecture is simple and the routes are kept super simple. All business logic is in separate classes or packages. Directory structure should also be very simple to understand and use.
+
+[Visualization Elements (HTML/CSS)](https://github.com/Jasata/utu-vm-site/wiki/Visualization-Elements)
+[Authentication and Sessions](https://github.com/Jasata/utu-vm-site/wiki/Authentication-(GDPR-friendly))
+[Upload and Download of Images](https://github.com/Jasata/utu-vm-site/wiki/Upload-Process)
+
+# Configuration
+
+[Nginx, uWSGI and Flask](https://github.com/Jasata/utu-vm-site/wiki/Nginx-uWSGI-Flask)
+[vm.utu.fi Specific](https://github.com/Jasata/utu-vm-site/wiki/vm.utu.fi-Configuration)
