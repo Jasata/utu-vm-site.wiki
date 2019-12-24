@@ -19,3 +19,7 @@ Back-end architecture is simple and the routes are kept super simple. All busine
 
 * [Nginx, uWSGI and Flask](https://github.com/Jasata/utu-vm-site/wiki/Nginx-uWSGI-Flask)
 * [vm.utu.fi Specific](https://github.com/Jasata/utu-vm-site/wiki/vm.utu.fi-Configuration)
+
+# API
+
+API documentation will not be maintained here. Instead reader is encouraged to view [/api.html](https://vm.utu.fi/api.html) - self-documenting interface that lists routing and documentation as it currently is.
