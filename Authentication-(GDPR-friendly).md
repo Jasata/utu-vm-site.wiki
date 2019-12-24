@@ -58,7 +58,7 @@ Within the pages of vm.utu.fi, the state of authentication, and the role, are ma
 
 If session does not exist (or has expired), middleware will query the SSO session REST API when creating a new session. This way the user will be automatically logged in, if a valid SSO session exists.
 
-If the user wishes to logout (doesn't really make any sense, but has been implemented for the sake of symmetry), middleware sets session values `UID` = None and `ROLE` = ´anonymous`. The user will remain logged out / unauthorised until this session expires due to inactivity - after which the system will normally recreate a session, again automatically logging the user in, if valid domain SSO session exists. *There are few pages, such as the `download.html`, where some of the data elements should be reloaded to reflect the new unauthenticated state. Easiest way is of course to simply reload the whole page, but if the data elements support reloading, perhaps they should be triggered.*
+If the user wishes to logout (doesn't really make any sense, but has been implemented for the sake of symmetry), middleware sets session values `UID` = None and `ROLE` = `anonymous`. The user will remain logged out / unauthorised until this session expires due to inactivity - after which the system will normally recreate a session, again automatically logging the user in, if valid domain SSO session exists. *There are few pages, such as the `download.html`, where some of the data elements should be reloaded to reflect the new unauthenticated state. Easiest way is of course to simply reload the whole page, but if the data elements support reloading, perhaps they should be triggered.*
 
 ## Interaction Flows
 
