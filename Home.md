@@ -5,6 +5,12 @@
 * All data interaction takes place through REST API endpoints.
 * There may eventually be an UI for J-M's distribution builder solution, but it will be entirely external to this solution. *Integration between it and this, will be the Upload and Publish -interface, where the distribution builder may by-pass upload and enter publish UI simply by indicating the file-path of the generated image.*
 
+**Useful Resources in vm.utu.fi:**
+* [SQLite3 Administrator UI](https://vm.utu.fi/sqlite3/) (requires a password)
+* [API Documentation](https://vm.utu.fi/api.html)
+* [API Documentation in JSON](https://vm.utu.fi/sys/api)
+* [Flask Configuration](https://vm.utu.fi/sys/cfg) (requires SSO authentication)
+
 # Design
 
 One of the design goals has been to keep the HTML neat and clean (as opposed to Bootstrap CSS class hell), thus making editing a simple task even with limited knowledge of HTML. Rationale is that the content in the pages may need revisions as time goes by, but the style is expected to stay the same for as long as this site is in use.
