@@ -1,8 +1,28 @@
-*This site will not get involved with GDPR issues and this will not handle personal data. However, some level of authentication is still requires to limit certain functions (and perhaps later, downloads) to users authenticated as university staff or students.*
+*This site aims not get involved with GDPR and its details, and avoids handling personal data. Site still needs a way to authenticate users for accessing certain resources, at the level of being associated with the university or not. A way to grant teacher privileges (uploading virtual machine image files) is also necessary - but may challenge the goal of avoiding GDPR requirements.*
 
 # Solution Model
 
 *Observe domain-SSO authentication state and replicate that into an expiring site-specific session.*
+
+## Solution features
+
+* Outsources identification and authentication to domain-SSO
+* Does not have access to any other user data except the `uid`.
+* For a teachers, in order to identify a teacher, the `uid` is listed in `teacher` database table, along with `created` timestamp (when the row was inserted).
+* For a students, no records of any kind are maintained. No access records, usage statistics nor anything else will have even a trace of student `uid` anywhere.
+* The authenticated state is simply used when accessing the site to restrict access to such virtual machine images that contain software licensed to UTU students only.
+
+## PII and UID
+
+*"Personally identifiable information (PII) is any data that can be used to identify a specific individual."* By this definition, simple act of writing `uid` into the `teacher` table alone (with no other personal data) **may be enough to bring this solution into the domain of GDPR.**
+
+**Alternatives:**
+
+1. **Full-fill GDPR requirements for the teachers only**. The expected number of teachers is perhaps a dozen or so. *To evaluate this option, full requirements of GDPR should first be understood.*
+2. **Make `uid` unidentifiable** by one-way hashing it. In this model, `teacher` table contains hashed values of `uid`s and each time SSO API is consulted, returned `uid` is hashed and compared against the stored hash values to determine if the given user is a teacher.
+   * If the hashed value falls into wrong hands, it is useless for anything.
+   * It will become more difficult to remove certain teacher's role. We need a tool to match hashed `uid`, because using normal database administration tools will not enable us to determine which row should be modified.
+   * SHA-256 is sufficient for UID; `hashlib.sha256(uid.encode('utf-8')).hexdigest()`
 
 ## Single Sign-On Integration
 
@@ -14,7 +34,7 @@ Solution relies on just three resources;
 
 ## User Authentication Model
 
-The above can provide simple "is SSO authenticated or not" information, but **because the SSO session validation REST API also provides `uid`, we can attach additional privileges to identified users.** In this solution, only teacher role will be stored. If `uid` is inserted into the `teacher` database table, user by that id is treated as teacher.
+The above can provide simple "is SSO authenticated or not" information, but **because the SSO session validation REST API also provides `uid`, we can attach additional privileges to identified users.** In this solution, only teacher role will be stored. If `uid` is inserted into the `teacher` database table, user by that ID is treated as teacher.
 
 For this site, three "roles" are observed:
 
@@ -26,17 +46,19 @@ For this site, three "roles" are observed:
 
 # Middleware Implementation
 
-Within the pages of vm.utu.fi, the state of authentication, and the role, are maintained in a **session storage**. Variable `UID` either contains a value (authenticated) or noes not (not authenticated). Variable 'ROLE' will contain one of three possible values, as listed in the above table. All possible combinations listed in the table below:
+Within the pages of vm.utu.fi, the state of authentication, and the role, are maintained in a **session storage**. Variable `UID` either contains a value (authenticated) or noes not (not authenticated). Variable `ROLE` will contain one of three possible values, as listed in the above table. All possible combinations listed in the table below:
 
 | UID              | ROLE                             |
 |:-----------------|:---------------------------------|
 | `None`           | `anonymous`                      |
-| (string)         | `student`                        |
-| (string)         | `teacher`                        |
+| (uid string)     | `student`                        |
+| (uid string)     | `teacher`                        |
 
-**Session has an expiration** which can be defined in the application instance config (`instance/application.config`) parameter `SESSION_LIFETIME` (defaults to 60 minutes, if undefined).
+**Session has an expiration** which can be defined in the application instance config (`instance/application.config`) parameter `SESSION_LIFETIME` (defaults to 60 minutes, if undefined). A value of 30 minutes - used by Nettiopsu and few other services - is perhaps the value this service should also use. **Note that each page load resets session expiration**. Thus, session expires after inactivity of set number of minutes.
 
 If session does not exist (or has expired), middleware will query the SSO session REST API when creating a new session. This way the user will be automatically logged in, if a valid SSO session exists.
+
+If the user wishes to logout (doesn't really make any sense, but has been implemented for the sake of symmetry), middleware sets session values `UID` = None and `ROLE` = ´anonymous`. The user will remain logged out / unauthorised until this session expires due to inactivity - after which the system will normally recreate a session, again automatically logging the user in, if valid domain SSO session exists. *There are few pages, such as the `download.html`, where some of the data elements should be reloaded to reflect the new unauthenticated state. Easiest way is of course to simply reload the whole page, but if the data elements support reloading, perhaps they should be triggered.*
 
 ## Interaction Flows
 
@@ -83,28 +105,13 @@ User clicks "Logout":
 
 ## UTU SSO Login
 
-**If a user wants to become authenticated**, (when "login" link is clicked) the page will direct the browser to `https://sso.utu.fi/sso/XUI/#login/&goto=https%3A%2F%2Fvm.utu.fi%3A443%2Flogin%3Fdestination%3D%2Findex?` (might change!) where normal UTU SSO login is performed. SSO login will use the `goto` URL parameter to redirect the browser back to `vm.utu.fi` where specified Flask route queries OpenAM again and resets the `uid` value, before redirecting the browser again, back to the original page where the "login" was clicked.
+Just like other domain services, this site will direct the browser to SSO login service `https://sso.utu.fi/sso/XUI/#login/`, which will prompt the user with a login form and create a new SSO session.
 
-**If a user wants to become unauthenticated**, code in the browser will simply dispose the session without any interaction to the server. Alternatively, if session must still be able to store data across logout (you need a good reason for that), a Flask route for removing the `uid` variable from session is required - via Ajax call preferably, unless the current view needs to remove items that are available only for authenticated user... it's a complex job. Unless absolutely necessary, try to keep "logout" the same as "destroy session".
-
-Solution features:
-* Outsources identification and authentication to domain-SSO (GDPR friendly)
-* Does not have access to any other data except the `uid`.
-* For a teachers, in order to identify a teacher, the `uid` is listed in `teacher` database table, along with `created` timestamp (when the row was inserted).
-* For a students, no records of any kind are maintained. The authenticated state is simply used when accessing the site to determine if the student can download all vm images (some may need to be restricted to UTU students only).
-* 
-
-Ideally, solution for this need would consist of a REST API endpoint or other service port where SSO domain key could be relayed to, and a response of valid/invalid could be received - or in more feature rich case, a general group/classification of the key holder (see below).
-
-# PII and UID
-
-Personally identifiable information (PII) is any data that can be used to identify a specific individual. This by definition includes UID. In order to make UID into unidentifiable, it needs to be one-way hashed. If the hashed value falls into wrong hands, it is useless for anything. This practice takes our solution outside the scope of GDPR.
-
-SHA-256 is sufficient for UID; `hashlib.sha256(uid.encode('utf-8')).hexdigest()`
+Important for services such as this, is the `goto` URL parameter which is used to redirect the browser back to the service after successful login. Apparently this URL parameter is appended with `&`, without the usual `?` character that marks the beginning of URL parameters. It's value is simply the URI (with or without its own URL parameters) in URL encoded format. In our case, this would be `&goto=https%3A%2F%2Fvm.utu.fi%3A443%2Fsso%2flogin%3Fdestination%3D` plus the encoded page name from where the login action was initiated from.
 
 # User Groups
 
-Course Virtualization users can be classified in the following way:
+This section documents some of the early planning for this site and **does not reflect the current solution anymore**. In the early stages, we attempted to classify and list the different types of users that may access the site:
 
 1. **Teachers and staff**<br />
    Privileges to upload images
@@ -117,6 +124,9 @@ Course Virtualization users can be classified in the following way:
 5. **Everyone else**<br />
    This service should not be considered closed for the public. In fact, I my self have ambitions to compose and release fully self-contained self-study packages in a form of preprogrammed virtual machine instance. These should be freely downloadable by anyone.
 
-# Easy Authentication Options
+Now implemented solution groups these as follows:
+* **Teachers** group(s): 1<br />All authenticated users who's `uid` appears in the `teacher` table.
+* **Students** group(s): 2, 3, 4<br />All authenticated users.
+* **Anonymous** group(s): 5<br />Non-authenticated user.
 
-Pending comments from IT-Services, one potential self-help solution can be seen; LDAP. It should not be difficult to create a login form and match the given credentials to the record database, gain *hit or miss* result and proceed either as "authenticated" or "unauthenticated". This idea, however, still needs little exploration into the LDAP records and their contents... Lauri needs to be consulted, having previously done multiple LDAP based solutions for different kinds of needs.
+If there will be challenges, they are expected to be related to identifying the type of student in finer granule... But for now, we will proceed with this approach and evaluate needs as they surface, instead of solving problems that do not yet exist.
