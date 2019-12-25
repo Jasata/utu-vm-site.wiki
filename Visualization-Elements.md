@@ -1,5 +1,9 @@
 # Visualization Elements
 
+<link rel="stylesheet" href="https://jasata.github.io/utu-vm-site/html/css/common.css">
+<link rel="stylesheet" href="https://jasata.github.io/utu-vm-site/html/css/subpage.css">
+
+
 ## Tab Structure
 
 **Criteria**
@@ -58,6 +62,13 @@ Bordered block element that is intended to draw user attention to an important i
         <div>You must have enabled virtualization (VT-x or AMD-v) from your BIOS. Please refer to <a href="getting_started.html">Getting Started</a> for details.</div>
     </div>
 ```
+**The below should be rendered in the relevant style:**
+
+<div class="shoutbox">
+    <i class="fa fa-exclamation-triangle"></i>
+    <div>You must have enabled virtualization (VT-x or AMD-v) from your BIOS. Please refer to <a href="getting_started.html">Getting Started</a> for details.</div>
+</div>
+
 
 ### Customer Testimony (quote)
 
