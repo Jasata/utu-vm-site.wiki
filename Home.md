@@ -29,3 +29,9 @@ Back-end architecture is simple and the routes are kept super simple. All busine
 # API
 
 API documentation will not be maintained here. Instead reader is encouraged to view [/api.html](https://vm.utu.fi/api.html) - self-documenting interface that lists routing and documentation as it currently is.
+
+# OSError: write error
+
+DataTables (or possibly JQuery) Ajax calls terminate early, but all data is still passed though. Everything works, but error messages look ugly. See the StackExchange link below for how to ignore the errors either in Nginx or uWSGI config.
+
+See also [StackExchange](https://stackoverflow.com/questions/34768527/uwsgi-ioerror-write-error/40375474)
