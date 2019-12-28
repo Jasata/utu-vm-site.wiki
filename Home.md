@@ -11,6 +11,12 @@
 * [API Documentation in JSON](https://vm.utu.fi/sys/api)
 * [Flask Configuration](https://vm.utu.fi/sys/cfg) (requires SSO authentication)
 
+**Other**
+* Student download.html accepts `search` URL parameter, which can be used to link students to specific file(s).<br />
+  https://vm.utu.fi/download.html?search=c++
+* Teacher publish UI is accessible without uploading a file, as long as the file exists in the UPLOAD_DIRECTORY:<br />
+  https://vm.utu.fi/upload.html?file=DTEK2041.ova
+
 # Design
 
 One of the design goals has been to keep the HTML neat and clean (as opposed to Bootstrap CSS class hell), thus making editing a simple task even with limited knowledge of HTML. Rationale is that the content in the pages may need revisions as time goes by, but the style is expected to stay the same for as long as this site is in use.
