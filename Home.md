@@ -25,7 +25,7 @@ Back-end architecture is simple and the routes are kept super simple. All busine
 
 * [Visualization Elements (HTML/CSS)](https://github.com/Jasata/utu-vm-site/wiki/Visualization-Elements)
 * [Authentication and Sessions](https://github.com/Jasata/utu-vm-site/wiki/Authentication-(GDPR-friendly))
-* [Upload and Download of Images](https://github.com/Jasata/utu-vm-site/wiki/Upload-Process)
+* [Upload and Download of Images](https://github.com/Jasata/utu-vm-site/wiki/Upload)
 
 # Configuration
 
