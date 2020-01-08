@@ -1,5 +1,9 @@
 *Downloading large files uses what is commonly known as `X-Sendfile` (Apache name) feature of a webserver. Essentially, this involves the middle ware sending a response with specific header field, which is recognized by the webserver as an instruction to send a specific (otherwise unavailable) file to the client.*
 
+* **Pro:** Relies almost entirely on provided base technology. Less own code that could fail and took less than a day to implement.
+* **Pro:** Releases middleware almost immediately for other requests. Very light on CPU.
+* **Con:** Does not easily lend itself to a solution that verifies download (using a checksum).
+
 # Nginx Configuration
 
 Webserver needs an additional `location` directive from where to serve specified files. What makes it special, is configuration parameter `internal`, which tells Nginx that the `location` is for internal redirection and any outside requests to the specified resource (location path) are rejected.
