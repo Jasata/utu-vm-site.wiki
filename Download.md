@@ -57,3 +57,7 @@ def download(path = None):
 3. This header is recognized by the web server, which understands that having this field means an internal redirection has to be made. Nginx configuration file provides the `location` that matches the path in the header (`/x-accel-redirect`).
 4. Nginx looks for `file.ova` from `/var/www/downloads` (the `alias`) and if found, transmits it to the client.
 
+# Resources
+
+* [X-Accel on Nginx Wiki](https://www.nginx.com/resources/wiki/start/topics/examples/x-accel/#x-accel-redirect)
+* [Differences between X-Sendfile and X-Accel-Redirect](https://www.nginx.com/resources/wiki/start/topics/examples/xsendfile/)
