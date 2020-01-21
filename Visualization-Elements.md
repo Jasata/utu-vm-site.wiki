@@ -37,9 +37,12 @@ Selected implementation basically ticks only two boxes; simple and does not bug 
 
 ## Tables
 
-This site implements two distinct types of tables. First is a custom pure CCS solution that deconstructs a table into block elements in a media query, also prefixing TD's with label strings, creating the effect of transforming the table completely. This is suitable for static data and listings that do not need sorting or other advanced features.
+This site implements two distinct types of tables. **First is a custom pure CCS solution that deconstructs a table into block elements in a media query**, also prefixing TD's with label strings, creating the effect of transforming the table completely. This is suitable for static data and listings that do not need sorting or other advanced features.
 
-Data and feature heavy tables are implemented with [DataTables](https://datatables.net/). It is the very opposite of simple and its usage requires a lot of patience - however, the features and quality (no outstanding bugs affecting basic use) are unbeatable. It also interacts nicely with REST API, allowing us to make a clean separation between middleware and UI components.
+**Data and feature heavy tables** are implemented with [DataTables](https://datatables.net/). It is the very opposite of simple and its usage requires a lot of patience - however, the features and quality (no outstanding bugs affecting basic use) are unbeatable. It also interacts nicely with REST API, allowing us to make a clean separation between middleware and UI components.
+
+NOTE: Datatables require additional module to be [responsive](https://datatables.net/extensions/responsive/examples/column-control/classes.html).
+
 
 ## Showme
 
