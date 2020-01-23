@@ -105,15 +105,18 @@ And finally, link a theme CSS for the UI:
 
 # Things Specific to This Server
 
-ACL is enabled in this system (file permissions have that extra `+` sign). Use `getfacl` and `setfacl` commands.
+ACL is enabled in this system (file permissions have that extra `+` sign). Use `getfacl` and `setfacl` commands (`-m` to modify).
 
+    getfacl /var/www/vm.utu.fi
     setfacl -m u:jasata:rwx /var/www/vm.utu.fi
+    setfacl -m g:www-data:rwx /var/www/vm.utu.fi
 
 Details : <br />
 `-m`: modify the current ACL(s) of file(s)<br />
 `u`: Indicate a user<br />
+`g`: Indicate a group<br />
 `jasata`: Name of the user<br />
-`rwx`: Permissions which you want to set
+`rwx`: Permissions which you want to set<br />
 `/var/www/vm.utu.fi`: Name of the file/directory
 
 Next you need to add user to www-data group:
