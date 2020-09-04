@@ -14,4 +14,5 @@
 
 ## Resources
 
+* [JSONForm in GitHub](https://github.com/jsonform/jsonform) 
 * [Validation in JSONForm](http://fabian-kostadinov.github.io/2014/09/22/validation-in-jsonform/)
