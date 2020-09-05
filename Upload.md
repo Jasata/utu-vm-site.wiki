@@ -31,11 +31,21 @@ Small sites that do not worry too much about such things happening might still o
 
 ## Nginx - 413 Request Entity Too Large
 
+**To set upload limit to all sites run by this instance of nginx:**
 `/etc/nginx/nginx.conf`:
 ```ini
 html {
     ...
     client_max_body_size 100M;
+}
+```
+**To set upload limit a path in site:**
+`/etc/nginx/sites-available/vm.utu.fi`:
+```ini
+location / {
+    include uwsgi_params;
+    client_max_body_size 3000M;
+    uwsgi_pass unix:/run/uwsgi/app/vm.utu.fi/vm.utu.fi.socket;
 }
 ```
 
