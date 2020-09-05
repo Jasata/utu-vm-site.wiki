@@ -1,5 +1,7 @@
 *This page documents the techniques and configurations needed to allow reliable uploading of multi-gigabyte files over HTTP.*
 
+*2020-09-05: This technique remains unused due to chronic time shortage. Old-school upload is used until further notice...*
+
 # Basic flow
 
 * Only users that have been listed as a "Teachers" are able to access upload UI.
