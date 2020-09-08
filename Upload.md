@@ -35,6 +35,8 @@ Writing checks into the Flask application does not solve this issue, because any
 
 ## Nginx - 413 Request Entity Too Large
 
+_Apparently, the built-in maximum request size in Nginx is 1 MB._
+
 **To set upload limit to all sites run by this instance of nginx: (DO NOT USE THIS)**
 `/etc/nginx/nginx.conf`:
 ```ini
