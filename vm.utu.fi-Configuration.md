@@ -47,7 +47,7 @@ server {
     error_log /var/log/nginx/vm.utu.fi.error.log warn;
     access_log /var/log/nginx/vm.utu.fi.access.log;
 
-    root /var/www/vm.utu.fi;
+    #root /var/www/vm.utu.fi;
     server_name vm.utu.fi;
     index index.html;
 
@@ -56,9 +56,11 @@ server {
     #}
     location / {
         include uwsgi_params;
+        client_max_body_size 40M;
         uwsgi_pass unix:/run/uwsgi/app/vm.utu.fi/vm.utu.fi.socket;
+        uwsgi_buffering off;
     }
-    location /sqlite/ {
+    location /sqlite {
         #return 200 "location sqlite";
         alias /usr/share/phpliteadmin/;
         index /sqlite/phpliteadmin.php;
@@ -75,8 +77,10 @@ server {
 ```
 **Important Notes**
 
-* Nginx does not tolerate another `gzip off` directive - it is already set in the ftdev.utu.fi site configuration file
-* URI vm.utu.fi/sqlite should also reach the PHP file, now only vm.utu.fi/sqlite/ does (or explicit URI).
+* Default request size is 1 MB, which is too little for effective non-parallel Flow.js upload. Location specific setting (`client_max_body`) is set to 40 MB, allowing non-size-constrained Flow.js to use chunk sizes up to 20 MB (because, without size constraint, the last chunk can be up to twice the configured size).
+* For Server-Sent Events (SSE), **UWSGI buffering must be disabled** (`uwsgi_buffering off;`), or otherwise client-size event listeners get a huge pile of messages every once-in-a-blue-moon (when the UWSGI decided that it has buffered enough and actually sends the content out).
+* Nginx does not tolerate another `gzip off` directive - it is already set in the ftdev.utu.fi site configuration file (why it gets cranky about the same setting in two different sites... I don't understand).
+* If location `/sqlite` is added with `/` (=`/sqlite/`), URI `vm.utu.fi/sqlite` no longer match (only `vm.utu.fi/sqlite/`).
 * When using nested location directives to enable CGI, you apparently cannot use `$fastcgi_script_name` (or `$document_root` to prefix it) - you need to use `$request_filename`!
 
 ## phpLiteAdmin - SQLite3 manager
