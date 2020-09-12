@@ -29,7 +29,7 @@ In development usage however, it just makes things a little bit more convenient.
     # usermod -a -G pi www-data
     $ git clone https://github.com/jasata/utu-vm-site /var/www/vm.utu.fi
 
-**IMPORTANT:** You must run `setup.py` script to generate instance configuration, database and setup background jobss!
+**IMPORTANT:** You must run `setup.py` script to generate instance configuration, database and setup background jobs!
 
 ### Configure Nginx
 
