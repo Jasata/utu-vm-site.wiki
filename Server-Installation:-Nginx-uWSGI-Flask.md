@@ -1,4 +1,4 @@
-Raspberry Pi / Raspbian machines will be used for development (and to some extent, testing), which is why these notes are primarily for Debian 9/10 and derived Raspbian OS'es. Ubuntu Server specifics, if any, will be added later.
+Raspberry Pi / Raspbian machines will be used for development (and to some extent, testing), which is why these notes are primarily for Debian 9/10 and derived Raspbian OS'es. Ubuntu Server specifics (UTU Virtual Server first-choice Linux distribution), if any, will be added later.
 
 ## Relevant System Directories
 
@@ -28,6 +28,8 @@ In development usage however, it just makes things a little bit more convenient.
     # mkdir /var/www/vm.utu.fi && chown pi.pi /var/www/vm.utu.fi
     # usermod -a -G pi www-data
     $ git clone https://github.com/jasata/utu-vm-site /var/www/vm.utu.fi
+
+**IMPORTANT:** You must run `setup.py` script to generate instance configuration, database and setup background jobss!
 
 ### Configure Nginx
 
@@ -146,7 +148,9 @@ if __name__ == "__main__":
     # systemctl restart uwsgi
     # systemctl restart nginx
 
-    # curl http://localhost/hello?name=Bob
+    # curl [-k] http://localhost/hello?name=Bob
+
+_The `-k` option becomes necessary when you browse HTTPS protocol and your dev server runs on self-signed certificate._
 
 # Troubleshooting (Raspberry Pi)
 
