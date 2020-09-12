@@ -66,9 +66,9 @@ Version under development is based on [Flow.js](https://github.com/flowjs/flow.j
 
 ## Server-side processor
 
-Flow.js GET and POST requests are both handled by `/api/file/flow` endpoint (`routes.py`). Due to the sheer size of the uploads and the timeouts in HTTP(S) connections, files are **not** assembled by the request handler, when the final chunk has been uploaded. Instead, a `.job` file is written with the same flow ID as the uploaded chunks. Job file contains a JSON with values: owner, filename, size, chunks, flowid.
+Flow.js GET and POST requests are both handled by `/api/file/flow` endpoint (`routes.py`). Due to the sheer size of the uploads and the timeouts in HTTP(S) connections, files are **not** assembled by the request handler when the final chunk has been uploaded. Instead, a `.job` file is written with the same flow ID as the uploaded chunks. Job file contains a JSON with values: owner, filename, size, chunks, flowid.
 
-**Cron job** (`flow-upload-processor.py`) executes every minute (crontab: `*/1 * * * *`) and scans {UPLOAD_DIR} for `*.job` files. Every one it finds, it "tabgs" by appending the `.job` suffix with PID (`.job` -> `.job.41231`, for example). This prevents other possible (manual/other) invocations of this script from trying to process the same upload.
+**Cron job** (`flow-upload-processor.py`) executes every minute (crontab: `*/1 * * * *`) and scans {UPLOAD_DIR} for `*.job` files. Every one it finds, it "tags" by appending the `.job` suffix with PID (`.job` -> `.job.41231`, for example). This prevents other possible (manual/other) invocations of this script from trying to process the same upload.
 
 `flow-upload-processor.py` does three things:
 
