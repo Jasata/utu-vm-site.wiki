@@ -64,6 +64,22 @@ This ***can*** be configured out of the library, but because it is a variable en
 
 Version under development is based on [Flow.js](https://github.com/flowjs/flow.js/) which, while lacking proper documentation, is mature and stable. This library can take care of the file transfer, but is entirely unsuited for the next steps, which will have to be specifically created for this project (initial search for a suitable dynamic REST API based form generators was deeply unsatisfactory).
 
-## Server-size processor
+## Server-side processor
 
-There are no Python implementations for this technology. I will have to create one from scratch (takes 4 to 6 days, depending on issues that are not entirely predictable).
+Flow.js GET and POST requests are both handled by `/api/file/flow` endpoint (`routes.py`). Due to the sheer size of the uploads and the timeouts in HTTP(S) connections, files are **not** assembled by the request handler, when the final chunk has been uploaded. Instead, a `.job` file is written with the same flow ID as the uploaded chunks. Job file contains a JSON with values: owner, filename, size, chunks, flowid.
+
+**Cron job** (`flow-upload-processor.py`) executes every minute (crontab: `*/1 * * * *`) and scans {UPLOAD_DIR} for `*.job` files. Every one it finds, it "tabgs" by appending the `.job` suffix with PID (`.job` -> `.job.41231`, for example). This prevents other possible (manual/other) invocations of this script from trying to process the same upload.
+
+`flow-upload-processor.py` does three things:
+
+1. Creates the image file into {DOWNLOAD_DIR} and then writes it with the chunk contents. Chunks and the `.job` file are removed.
+2. If the suffix of the image file is `.ova`, .OFV extraction and parsing is attempted to provide better details for the database record (next step).
+3. A database record for the image file is created, containing all details that could be collected.
+
+If the script fails on concatenating the image file from the chunks, the PID appended `.job.{PID}` and the chunks remain in the {UPLOAD_DIR}, but they will not be retried because the job file suffix is not strictly `.job`. For easier problem resolution, the script will write an `.error` file into the same directory with the associated error message. This is also useful for the below described progress feedback solution.
+
+### Progress feedback for user
+
+The approach described above lacks any progress reporting to a user after the last chunk has been uploaded, which is why a separate solution is created using SSE (Server-Sent Events).
+
+TO-BE-ADDED-LATER
