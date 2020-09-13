@@ -11,11 +11,6 @@
 * [API Documentation in JSON](https://vm.utu.fi/sys/api)
 * [Flask Configuration](https://vm.utu.fi/sys/cfg) (requires SSO authentication)
 
-**Other**
-* Student download.html accepts `search` URL parameter, which can be used to link students to specific file(s).<br />
-  https://vm.utu.fi/download.html?search=c++
-* Teacher publish UI is accessible without uploading a file, as long as the file exists in the UPLOAD_DIRECTORY:<br />
-  https://vm.utu.fi/upload.html?file=DTEK2041.ova
 
 # Design
 
