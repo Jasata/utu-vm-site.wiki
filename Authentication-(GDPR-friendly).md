@@ -66,46 +66,15 @@ If the user wishes to logout (doesn't really make any sense, but has been implem
 
 ## Interaction Flows
 
-User arrives to vm.utu.fi, without valid SSO session:
+### User arrives to vm.utu.fi, without valid SSO session:
+![SSO Diagrams - Role check](https://user-images.githubusercontent.com/37836350/93140826-c3be5680-f6eb-11ea-99ec-c5088d86568d.png)
 
-| Step  | Browser                | Middleware                    | SSO REST API               |
-|:------|:-----------------------|:------------------------------|:---------------------------|
-| 1.    | HTTP Request for page  |                               |                            |
-| 2.    |                        | Query SSO REST API            |                            |
-| 3.    |                        |                               | Reply `{ "valid": False }` |
-| 4.    |                        | Set UID=None, ROLE=anonymous  |                            |
-| 5.    |                        | Send page                     |                            |
-| 6.    | Ajax Query `/sso/state`     |                          |                            |
-| 7.    |                        | Reply `{"role": "anonymous"}` |                            |
-| 8.    | Display "Login"        |                               |                            |
 
-User clicks "Login":
+### User clicks "Login":
+![SSO Diagrams - Login](https://user-images.githubusercontent.com/37836350/93140823-c1f49300-f6eb-11ea-80dd-570018cb72da.png)
 
-| Step  | Browser                     | Middleware                    | SSO REST API               | SSO Login         |
-|:------|:----------------------------|:------------------------------|:---------------------------|:------------------|
-| 1.    | HTTP Request sso.utu.fi/login  |                            |                            |                   |
-| 2.    |                             |                               |      | Prompt for login credentials, validate  |
-| 3.    |                             |                 |     | Redirect to vm.utu.fi/sso/login?destination=page.html  |
-| 4.    | HTTP Request /sso/login?destination=page.html |             |                            |                   |
-| 5.    |                             | Query SSO REST API            |                            |                   |
-| 6.    |                             |                               | Reply `{"valid": False, "uid": "name"}` |      |
-| 7.    |                             | Set UID=name                  |                            |                   |
-| 8.    |                             | Query DB, set ROLE=student    |                            |                   |
-| 9.    |                             | Redirect to page.html ("destination")     |                |                   |
-| 10.   | HTTP Request page.html      |                               |                            |                   |
-| 11.   |                             | Send page.html                |                            |                   |
-| 12.   | Ajax Query `/sso/state`     |                               |                            |                   |
-| 13.   |                             | Reply `{"role": "student"}`   |                            |                   |
-| 14.   | Display grad-hat + "Logout" |                               |                            |                   |
-
-User clicks "Logout":
-
-| Step  | Browser                   | Middleware                    |
-|:------|:--------------------------|:------------------------------|
-| 1.    | Ajax Query /sso/logout    |                               |
-| 2.    |                           | Set UID=None, ROLE=anonymous  |
-| 3.    |                           | Reply "OK", 200               |
-| 4.    | Display "Login"           |                               |
+### User clicks "Logout":
+![SSO Diagrams - Logout](https://user-images.githubusercontent.com/37836350/93141169-61198a80-f6ec-11ea-81aa-c15ce737ccaa.png)
 
 ## UTU SSO Login
 
