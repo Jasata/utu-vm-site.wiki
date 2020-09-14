@@ -1,4 +1,4 @@
-*This site aims not get involved with GDPR and its details, and avoids handling personal data. Site still needs a way to authenticate users for accessing certain resources, at the level of being associated with the university or not. A way to grant teacher privileges (uploading virtual machine image files) is also necessary - but may challenge the goal of avoiding GDPR requirements.*
+*This site aims not get involved with GDPR and its details, and avoids handling personal data. Site still needs a way to authenticate users for accessing certain resources, at the level of being associated with the university or not. In addition, a way to grant teacher privileges is needed (for uploading virtual machine image files) - but this requires consent from a teacher to store the UID (and **only** the UID).*
 
 # Solution Model
 
@@ -6,20 +6,21 @@
 
 ## Solution features
 
-* Outsources identification and authentication to domain-SSO
+* Outsources identification and authentication to the domain-SSO services.
 * Does not have access to any other user data except the `uid`.
-* For a teachers, in order to identify a teacher, the `uid` is listed in `teacher` database table, along with `created` timestamp (when the row was inserted).
+* For a teachers (in order to identify a teacher) the `uid` is listed in `teacher` database table, along with `created` timestamp (when the row was inserted) and `status` (either `active` or `inactive`).
 * For a students, no records of any kind are maintained. No access records, usage statistics nor anything else will have even a trace of student `uid` anywhere.
 * The authenticated state is simply used when accessing the site to restrict access to such virtual machine images that contain software licensed to UTU students only.
 
 ## PII and UID
 
-*"Personally identifiable information (PII) is any data that can be used to identify a specific individual."* By this definition, simple act of writing `uid` into the `teacher` table alone (with no other personal data) **may be enough to bring this solution into the domain of GDPR.**
+*"Personally identifiable information (PII) is any data that can be used to identify a specific individual."* By this definition, simple act of writing `uid` into the `teacher` table alone (with no other personal data) **is technically enough to require application of GDPR rules.**
 
-**Alternatives:**
+2020-09-14: This solution currently complies with GDPR with teachers, who can get registry extracts (their `teacher` table row, all three columns) and request data removal via common support email.
 
-1. **Full-fill GDPR requirements for the teachers only**. The expected number of teachers is perhaps a dozen or so. *To evaluate this option, full requirements of GDPR should first be understood.*
-2. **Make `uid` unidentifiable** by one-way hashing it. In this model, `teacher` table contains hashed values of `uid`s and each time SSO API is consulted, returned `uid` is hashed and compared against the stored hash values to determine if the given user is a teacher.
+## Future Alternative
+
+**Make `uid` unidentifiable** by one-way hashing it. In this model, `teacher` table contains hashed values of `uid`s and each time SSO API is consulted, returned `uid` is hashed and compared against the stored hash values to determine if the given user is a teacher.
    * If the hashed value falls into wrong hands, it is useless for anything.
    * It will become more difficult to remove certain teacher's role. We need a tool to match hashed `uid`, because using normal database administration tools will not enable us to determine which row should be modified.
    * SHA-256 is sufficient for UID; `hashlib.sha256(uid.encode('utf-8')).hexdigest()`
@@ -29,8 +30,11 @@
 Solution relies on just three resources;
 
 1. **`utu.fi` domain-wide SSO authentication cookie**<br />*which contains a session hash value.*
-2. **SSO session validation REST API endpoint**<br />*which accepts the above session hash and returns `True`/`False` to indicate if the session is valid.*
-3. **SSO login service/page**<br />*which accepts a redirection parameter and redirects the user accordingly after successful login.* 
+2. **SSO REST API endpoints**<br />*to manage session (login/logout) and returns the role of the session.*
+    * `api/sso` (`GET`) - responds with role JSON `{ 'role': '[anonymous|student|teacher]' }`.
+    * `api/sso/login` (`GET`) - Landing/redirection handler for domain SSO login `goto` service. When accessed, queries the SSO REST API again and updates the Flask application session, then redirects the client to `destination` URL.
+    * `api/sso/logout` (`GET`) - Discards Flask session and sets `role` as anonymous.
+3. **SSO Javascript module**<br />*Code that uses the REST API to add login/logout functionality to the web pages.*
 
 ## User Authentication Model
 
