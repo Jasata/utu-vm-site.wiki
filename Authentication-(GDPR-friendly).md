@@ -71,7 +71,7 @@ If the user wishes to logout (doesn't really make any sense, but has been implem
 
 
 ### User clicks "Login":
-![SSO Diagrams - Login](https://user-images.githubusercontent.com/37836350/93140823-c1f49300-f6eb-11ea-80dd-570018cb72da.png)
+![SSO Diagrams - Login](https://user-images.githubusercontent.com/37836350/93299858-6e269e80-f7fe-11ea-80c5-ce72310771a0.png)
 
 ### User clicks "Logout":
 ![SSO Diagrams - Logout](https://user-images.githubusercontent.com/37836350/93141169-61198a80-f6ec-11ea-81aa-c15ce737ccaa.png)
